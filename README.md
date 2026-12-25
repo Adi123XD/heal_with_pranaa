@@ -13,4 +13,4 @@ Run `npm run build` to create a production build. Configure your hosting provide
 
 The booking form opens a pre-filled WhatsApp message; it does not store submissions or confirm appointments. Update the phone number and site content in `src/main.jsx` as needed. The supplied images are stored locally, and fonts are hosted by Google Fonts.
 
-The health-concern directory includes only the examples visible in the supplied screenshots. The original complete directory and booking-page design were not available.
+The health-concern directory follows the shared reference's categories and concern counts. Some names and descriptions are phrased differently to avoid implying that a wellness session treats a medical condition. Category links can be shared using their URL.

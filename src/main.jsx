@@ -6,7 +6,8 @@ import heroImage from './assets/hero.webp'
 import aboutImage from './assets/about.webp'
 import healingImage from './assets/pranic-healing.webp'
 import logo from './assets/logo.png'
-import favicon from './assets/favicon.png'
+import headerLogo from './assets/header-logo.jpg'
+import { categories } from './concerns'
 import './styles.css'
 
 const phone = '919038725075'
@@ -35,26 +36,8 @@ const testimonials = [
   { quote: 'The emotional wellness session helped me process feelings I had been holding onto for a long time. I feel a new sense of clarity and lightness. Highly recommend to anyone on a healing journey.', name: 'Kavya', city: 'Pune' },
 ]
 
-// Only entries visible in the supplied screenshots are included.
-const categories = [
-  { name: 'Immune & Defense System', concerns: ['Lymphatic system', 'Infections', 'Bone marrow', 'Spleen', 'Thymus'] },
-  { name: 'Eyes, Ears & Throat Disorders', concerns: ['Nearsightedness', 'Glaucoma', 'Tinnitus', 'Tonsillitis'] },
-  { name: 'Skin Disorders', concerns: ['Eczema', 'Psoriasis', 'Boils', 'Skin allergy'] },
-  { name: 'Heart & Circulatory Ailments', concerns: ['Arrhythmias', 'Hypertension', 'Stroke', 'Varicose veins'] },
-  { name: 'Respiratory Ailments', concerns: ['Sinusitis', 'Asthma', 'Bronchitis', 'Emphysema'] },
-  { name: 'Gastrointestinal Ailments', concerns: ['Ulcers', 'Hepatitis', 'Gallstones', 'Pancreatitis'] },
-  { name: 'Urinary Ailments', concerns: ['Kidney stones', 'Infections'] },
-  { name: 'Reproductive Ailments', concerns: ['Dysmenorrhea', 'Ovarian cyst', 'Prostate', 'Pregnancy support'] },
-  { name: 'Endocrine Ailments', concerns: ['Diabetes', 'Hyperthyroidism', 'Endocrine glands'] },
-  { name: 'Skeletal & Muscular Disorders', concerns: ['Arthritis', 'Sciatica', 'Sports injuries', 'Lupus'] },
-  { name: 'Blood Disorders', concerns: ['Anemia', 'Leukemia', 'Autoimmune conditions', 'Allergies'] },
-  { name: 'Brain & Nervous System Disorders', concerns: ["Bell's palsy", 'Epilepsy', "Parkinson's"] },
-  { name: 'Tumours & Cancer Support', concerns: ['Lung', 'Breast', 'Liver', 'Colon', 'Brain', 'Eye'] },
-  { name: 'Mental Health Concerns', concerns: ['Stress', 'Irritability', 'Anxiety', 'Grief', 'Hysteria', 'Sexual impotence', 'Migraine', 'Phobia', 'Traumas', 'Obsessions', 'Nymphomania', 'Exhibitionism', 'Sexual violence', 'Alcoholism', 'Smoking', 'Drug addiction', 'Hallucinations', 'Depression', 'Suicidal tendencies', 'Insomnia'] },
-]
-
 function Logo({ footer = false }) {
-  return <Link className={footer ? 'footer-logo' : 'brand'} to="/" aria-label="Heal with Prana home">{footer ? <img src={logo} alt="Heal with Prana" /> : <><img src={favicon} alt="" /><span>Heal With Prana</span></>}</Link>
+  return <Link className={footer ? 'footer-logo' : 'brand'} to="/" aria-label="Heal with Prana home">{footer ? <img src={logo} alt="Heal with Prana" /> : <><img src={headerLogo} alt="" /><span>Heal With Prana</span></>}</Link>
 }
 
 function ScrollToTop() {
@@ -70,7 +53,7 @@ function Header() {
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => setOpen(false), [pathname])
-  const links = [['Home', '/'], ['About', '/#about'], ['Pranic Healing', '/#healing'], ['Health Concerns', '/health-concerns'], ['Services', '/#services'], ['Contact', '/#contact']]
+  const links = [['Home', '/'], ['About', '/#about'], ['Pranic Healing', '/#pranic-healing'], ['Health Concerns', '/health-concerns'], ['Services', '/#services'], ['Contact', '/#contact']]
   return <header className="header"><div className="header-inner"><Logo /><nav className={open ? 'nav nav-open' : 'nav'} aria-label="Main navigation">{links.map(([label, to]) => <Link key={label} to={to} onClick={() => setOpen(false)}>{label}</Link>)}<Link className="button mobile-book" to="/book-session">Book a Session</Link></nav><Link className="button header-book" to="/book-session">Book a Session</Link><button className="menu-toggle" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>{open ? <X /> : <Menu />}</button></div></header>
 }
 
@@ -79,14 +62,32 @@ function SectionHeading({ eyebrow, title, text, centered = false }) {
 }
 
 function Home() {
+  useEffect(() => {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const elements = document.querySelectorAll('.about .split > *, .healing .split > *, .gifts .section-heading, .gift, .services .section-heading, .service-card, .journey .section-heading, .step, .testimonials .section-heading, .testimonial, .closing > *, .contact .section-heading, .contact-grid > *')
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('reveal-visible')
+          observer.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.1 })
+    elements.forEach((element, index) => {
+      element.style.setProperty('--reveal-delay', `${(index % 3) * 100}ms`)
+      element.classList.add('reveal-pending')
+      observer.observe(element)
+    })
+    return () => observer.disconnect()
+  }, [])
   return <>
-    <section className="hero" style={{ backgroundImage: `linear-gradient(110deg, rgba(177, 150, 114, .52), rgba(151, 129, 143, .52), rgba(196, 165, 92, .48)), url(${heroImage})` }}>
-      <div className="hero-content"><span className="hero-kicker">PRANIC HEALING &amp; HOLISTIC WELLNESS</span><h1>Reconnect with Your Inner<br className="desktop-break" /> Energy. Rediscover Your Well-being.</h1><p>Experience the transformative power of Pranic Healing. Clear energetic blockages, restore balance, and support your journey towards physical, emotional, and mental well-being.</p><div className="hero-actions"><Link className="button button-large" to="/book-session">Book a Healing Session</Link><a className="button button-outline button-large" href="#healing">Discover Pranic Healing</a></div></div>
+    <section className="hero" style={{ backgroundImage: `linear-gradient(135deg, rgba(201, 167, 74, .55) 0%, rgba(196, 181, 217, .35) 60%, rgba(201, 167, 74, .45) 100%), url(${heroImage})` }}>
+      <div className="hero-content"><span className="hero-kicker">PRANIC HEALING &amp; HOLISTIC WELLNESS</span><h1>Reconnect with Your Inner<br className="desktop-break" /> Energy. Rediscover Your Well-being.</h1><p>Experience the transformative power of Pranic Healing. Clear energetic blockages, restore balance, and support your journey towards physical, emotional, and mental well-being.</p><div className="hero-actions"><Link className="button button-large" to="/book-session">Book a Healing Session</Link><a className="button button-outline button-large" href="#pranic-healing">Discover Pranic Healing</a></div></div>
     </section>
 
     <section className="section about" id="about"><div className="container split"><div><SectionHeading eyebrow="ABOUT HEAL WITH PRANA" title="Healing Begins with Energy." /><p>Heal with Prana is a dedicated space for holistic wellness, rooted in the ancient science of Pranic Healing. We believe that true well-being begins at the energetic level — when your energy body is balanced and vibrant, your physical, emotional, and mental health naturally flourishes.</p><p>Our practice works gently with the body’s energy field to support deep relaxation, emotional balance, and a renewed sense of inner harmony. Whether you are navigating stress, seeking clarity, or simply longing for stillness, we are here to walk alongside you.</p><Link className="button" to="/book-session">Begin Your Journey</Link></div><img className="section-image" src={aboutImage} alt="Pink lotus on a pond" /></div></section>
 
-    <section className="section healing" id="healing"><div className="container split"><img className="section-image" src={healingImage} alt="Illustration of the body's energy field" /><div><SectionHeading eyebrow="WHAT IS PRANIC HEALING?" title="Ancient Wisdom. Gentle Transformation." /><p>Pranic Healing is a no-touch complementary wellness practice based on the idea that the body has an energy field — known as the aura. The word ‘prana’ means life energy, the vital force that keeps the body alive and healthy.</p><p>Through cleansing and energising the aura using this universal life force, Pranic Healing aims to support relaxation and a sense of balance — all without any physical contact.</p><p className="healing-disclaimer">{disclaimer}</p></div></div></section>
+    <section className="section healing" id="pranic-healing"><span id="healing" className="anchor-alias" /><div className="container split"><img className="section-image" src={healingImage} alt="Illustration of the body's energy field" /><div><SectionHeading eyebrow="WHAT IS PRANIC HEALING?" title="Ancient Wisdom. Gentle Transformation." /><p>Pranic Healing is a no-touch complementary wellness practice based on the idea that the body has an energy field — known as the aura. The word ‘prana’ means life energy, the vital force that keeps the body alive and healthy.</p><p>Through cleansing and energising the aura using this universal life force, Pranic Healing aims to support relaxation and a sense of balance — all without any physical contact.</p><p className="healing-disclaimer">{disclaimer}</p></div></div></section>
 
     <section className="section gifts"><div className="container"><SectionHeading centered title="The Gifts of Pranic Healing" text="Each session is a step towards greater harmony, clarity, and inner peace." /><div className="gifts-grid">{gifts.map(({ icon: Icon, title, text }) => <article className="gift" key={title}><span className="gift-icon"><Icon size={20} /></span><h3>{title}</h3><p>{text}</p></article>)}</div><p className="disclaimer">{disclaimer}</p></div></section>
 
@@ -106,8 +107,14 @@ function Contact() {
 }
 
 function Concerns() {
-  const [selected, setSelected] = useState(null)
-  return <><section className="page-intro"><div className="container"><span className="eyebrow">YOUR WELLNESS JOURNEY</span><h1>Explore Health Concerns</h1><p>Explore the areas where you may be looking for complementary wellness support.</p></div></section><section className="section concern-section"><div className="container">{selected ? <><button className="back-link" onClick={() => setSelected(null)}><ArrowLeft size={16} /> Back to All Categories</button><SectionHeading centered title={selected.name} text="Explore the concerns in this category." /><div className="concerns-grid">{selected.concerns.map(concern => <article className="concern-card" key={concern}><h3>{concern}</h3><p>Speak with a qualified healthcare professional about {concern.toLowerCase()}. Pranic Healing is complementary and does not replace medical care.</p><Link className="button button-small" to={`/book-session?concern=${encodeURIComponent(concern)}&category=${encodeURIComponent(selected.name)}`}>Book a Session</Link></article>)}</div><button className="back-link" onClick={() => { setSelected(null); window.scrollTo(0, 0) }}><ArrowLeft size={16} /> Back to All Categories</button></> : <><p className="directory-note">Select a category to explore examples of health concerns.</p><div className="concerns-grid">{categories.map((category, i) => <button className={`concern-card category category-${i % 5}`} key={category.name} onClick={() => { setSelected(category); window.scrollTo(0, 0) }}><span className="gift-icon"><Heart size={20} /></span><h3>{category.name}</h3><span>{category.concerns.length} concerns <ChevronRight size={16} /></span></button>)}</div></>}<p className="disclaimer">{disclaimer} For urgent health concerns, contact a qualified healthcare professional or local emergency services.</p></div></section><Contact /></>
+  const [params, setParams] = useSearchParams()
+  const categoryId = params.get('category')
+  const selected = categories.find(category => category.id === categoryId)
+  function showCategory(id) {
+    setParams(id ? { category: id } : {})
+    window.scrollTo(0, 0)
+  }
+  return <><section className="page-intro"><div className="container">{selected ? <><button className="back-link" onClick={() => showCategory(null)}><ArrowLeft size={16} /> Back to All Categories</button><span className="eyebrow">HEALING SUPPORT</span><h1>{selected.name}</h1><p>Explore complementary wellness support alongside your usual care.</p></> : <><span className="eyebrow">WELLNESS DIRECTORY</span><h1>Explore Your Health Concerns</h1><p>Discover the different areas of health and wellness we work with. Select an area to explore specific concerns and the support available.</p></>}</div></section><section className="section concern-section"><div className="container">{selected ? <><div className="concerns-grid detail-grid">{selected.concerns.map(concern => <article className="concern-card" key={concern}><span className="eyebrow">{selected.name}</span><h3>{concern}</h3><p>Speak with a qualified healthcare professional about this concern. Pranic Healing is complementary and does not replace medical care.</p><div className="support-note"><strong>Healing Support</strong><span>Sessions are intended for general relaxation and well-being, alongside appropriate professional care.</span></div>{concern === 'Suicidal Tendencies' ? <p>If you or someone else is in immediate danger, contact local emergency services or a crisis helpline now.</p> : <Link className="button button-small" to={`/book-session?concern=${encodeURIComponent(concern)}&category=${encodeURIComponent(selected.name)}`}>Book a Session</Link>}</article>)}</div><button className="back-link" onClick={() => showCategory(null)}><ArrowLeft size={16} /> Back to All Categories</button></> : categoryId ? <><p className="directory-note">This category could not be found.</p><button className="back-link" onClick={() => showCategory(null)}><ArrowLeft size={16} /> Back to All Categories</button></> : <div className="concerns-grid">{categories.map((category, i) => <button className={`concern-card category category-${i % 5}`} key={category.id} onClick={() => showCategory(category.id)}><span className="gift-icon"><Heart size={20} /></span><h3>{category.name}</h3><span>{category.concerns.length} concerns <ChevronRight size={16} /></span></button>)}</div>}<p className="disclaimer">{disclaimer} For urgent health concerns, contact a qualified healthcare professional or local emergency services.</p></div></section></>
 }
 
 function Booking() {
@@ -119,16 +126,17 @@ function Booking() {
   const [time, setTime] = useState('')
   const [service, setService] = useState(params.get('service') || '')
   const [concern, setConcern] = useState(params.get('concern') || '')
+  const [notes, setNotes] = useState('')
   function submit(event) {
     event.preventDefault()
-    const message = [`Hello, my name is ${name.trim()}. I’d like to enquire about a healing session.`, `Phone: ${contactPhone.trim()}`, email.trim() && `Email: ${email.trim()}`, service && `Session: ${service}`, params.get('category') && `Category: ${params.get('category')}`, concern.trim() && `Area of interest: ${concern.trim()}`, date && `Preferred date: ${date}`, time && `Preferred time: ${time}`].filter(Boolean).join('\n')
+    const message = [`Hello, my name is ${name.trim()}. I’d like to enquire about a healing session.`, `Phone: ${contactPhone.trim()}`, `Email: ${email.trim()}`, service && `Session: ${service}`, params.get('category') && `Category: ${params.get('category')}`, concern.trim() && `Area of interest: ${concern.trim()}`, date && `Preferred date: ${date}`, time && `Preferred time: ${time}`, notes.trim() && `Additional notes: ${notes.trim()}`].filter(Boolean).join('\n')
     window.location.assign(`${whatsapp}?text=${encodeURIComponent(message)}`)
   }
-  return <><section className="page-intro"><div className="container"><span className="eyebrow">YOUR HEALING JOURNEY</span><h1>Book a Session</h1><p>Take the first step towards balance and well-being.</p></div></section><section className="booking-section"><div className="booking-card"><h2>Book Your Healing Session</h2><p>Share your details and continue to WhatsApp to send your enquiry.</p><form onSubmit={submit}><label htmlFor="name">Full name *</label><input id="name" value={name} onChange={event => setName(event.target.value)} required maxLength={100} /><label htmlFor="phone">Phone number *</label><input id="phone" type="tel" value={contactPhone} onChange={event => setContactPhone(event.target.value)} required maxLength={30} /><label htmlFor="email">Email address</label><input id="email" type="email" value={email} onChange={event => setEmail(event.target.value)} maxLength={254} /><label htmlFor="service">Session of interest</label><select id="service" value={service} onChange={event => setService(event.target.value)}><option value="">I'd like some guidance</option>{services.map(item => <option key={item.title}>{item.title}</option>)}</select><label htmlFor="concern">What would you like support with?</label><textarea id="concern" value={concern} onChange={event => setConcern(event.target.value)} rows="3" maxLength={1000} /><div className="form-row"><div><label htmlFor="date">Preferred date</label><input id="date" type="date" value={date} onChange={event => setDate(event.target.value)} /></div><div><label htmlFor="time">Preferred time</label><input id="time" type="time" value={time} onChange={event => setTime(event.target.value)} /></div></div><button className="button booking-submit" type="submit">Continue to WhatsApp</button><p className="form-note">Please send your message on WhatsApp to complete your enquiry. Your appointment is not confirmed until we connect with you. Please avoid sharing sensitive medical information.</p></form></div></section></>
+  return <><section className="page-intro"><div className="container"><Link className="back-link" to="/health-concerns"><ArrowLeft size={16} /> Back to Health Concerns</Link><span className="eyebrow">PERSONALISED HEALING</span><h1>Book a Healing Session</h1>{concern && <p>Booking for: <strong>{concern}</strong></p>}<p>Share your details below and continue to WhatsApp to send your enquiry.</p></div></section><section className="booking-section"><div className="booking-card">{concern && <div className="booking-summary"><strong>Booking for</strong><span>{concern}</span><small>{params.get('category')}</small></div>}<form onSubmit={submit}><label htmlFor="name">Your Name *</label><input id="name" value={name} onChange={event => setName(event.target.value)} placeholder="Enter your full name" required maxLength={100} /><label htmlFor="phone">Phone Number *</label><input id="phone" type="tel" value={contactPhone} onChange={event => setContactPhone(event.target.value)} placeholder="+91 99999 99999" required maxLength={30} /><label htmlFor="email">Email Address *</label><input id="email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required maxLength={254} /><label htmlFor="service">Session of interest</label><select id="service" value={service} onChange={event => setService(event.target.value)}><option value="">I'd like some guidance</option>{services.map(item => <option key={item.title}>{item.title}</option>)}</select><label htmlFor="concern">What would you like support with?</label><input id="concern" value={concern} onChange={event => setConcern(event.target.value)} maxLength={1000} /><div className="form-row"><div><label htmlFor="date">Preferred Date</label><input id="date" type="date" value={date} onChange={event => setDate(event.target.value)} /></div><div><label htmlFor="time">Preferred Time</label><select id="time" value={time} onChange={event => setTime(event.target.value)}><option value="">Select a time</option><option>Morning (9 AM – 12 PM)</option><option>Afternoon (12 PM – 4 PM)</option><option>Evening (4 PM – 7 PM)</option></select></div></div><label htmlFor="notes">Additional Notes (optional)</label><textarea id="notes" value={notes} onChange={event => setNotes(event.target.value)} placeholder="Share anything you would like us to know before your session..." rows="3" maxLength={1000} /><p className="form-note">{disclaimer}</p><button className="button booking-submit" type="submit">Continue to WhatsApp</button><p className="form-note">Please send your message on WhatsApp to complete your enquiry. Your appointment is not confirmed until we connect with you. Please avoid sharing sensitive medical information.</p></form></div></section></>
 }
 
 function Footer() {
-  return <footer className="footer"><div className="container"><div className="footer-grid"><div><Logo footer /><p>A sacred space for healing, balance, and inner transformation through the ancient wisdom of Pranic Healing.</p><div className="socials"><a href="https://instagram.com/healwithprana" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={16} /></a><a href="mailto:hello@healwithprana.com" aria-label="Email"><Mail size={16} /></a></div></div><div><h3>QUICK LINKS</h3><Link to="/">Home</Link><Link to="/#about">About Us</Link><Link to="/#healing">Pranic Healing</Link><Link to="/#services">Our Services</Link><Link to="/#testimonials">Testimonials</Link><Link to="/#contact">Contact</Link></div><div><h3>CONNECT WITH US</h3><a href={`tel:+${phone}`}><Phone size={14} /> +91 9038725075</a><a href="mailto:hello@healwithprana.com"><Mail size={14} /> hello@healwithprana.com</a><a className="whatsapp-button" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={15} /> Chat on WhatsApp</a><small>Online &amp; in-person sessions available</small></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Heal with Prana. All rights reserved.</span><span>{disclaimer}</span></div></div></footer>
+  return <footer className="footer"><div className="container"><div className="footer-grid"><div><Logo footer /><p>A sacred space for healing, balance, and inner transformation through the ancient wisdom of Pranic Healing.</p><div className="socials"><a href="https://instagram.com/healwithprana" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={16} /></a><a href="mailto:hello@healwithprana.com" aria-label="Email"><Mail size={16} /></a></div></div><div><h3>QUICK LINKS</h3><Link to="/">Home</Link><Link to="/#about">About Us</Link><Link to="/#pranic-healing">Pranic Healing</Link><Link to="/#services">Our Services</Link><Link to="/#testimonials">Testimonials</Link><Link to="/#contact">Contact</Link></div><div><h3>CONNECT WITH US</h3><a href={`tel:+${phone}`}><Phone size={14} /> +91 9038725075</a><a href="mailto:hello@healwithprana.com"><Mail size={14} /> hello@healwithprana.com</a><a className="whatsapp-button" href={whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={15} /> Chat on WhatsApp</a><small>Online &amp; in-person sessions available</small></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Heal with Prana. All rights reserved.</span><span>{disclaimer}</span></div></div></footer>
 }
 
 function App() {
