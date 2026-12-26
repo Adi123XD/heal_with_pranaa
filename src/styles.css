@@ -142,7 +142,12 @@ input, select, textarea { width: 100%; padding: 14px; border: 1px solid #e0d7ca;
 textarea { resize: vertical; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
 .booking-submit { width: 100%; margin-top: 24px; }
+.booking-submit:disabled { opacity: .65; cursor: wait; }
 .form-note { margin: 16px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.form-note a, .form-error a { text-decoration: underline; }
+form .privacy-consent { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
+.privacy-consent input { width: auto; margin: 3px 0 0; }
+.form-error { color: #a32525; font-size: 14px; line-height: 1.5; }
 
 .about, .healing, .gifts, .services, .testimonials, .contact { position: relative; overflow: hidden; }
 .anchor-alias { position: absolute; top: 0; }

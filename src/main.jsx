@@ -8,11 +8,11 @@ import healingImage from './assets/pranic-healing.webp'
 import logo from './assets/logo.png'
 import headerLogo from './assets/header-logo.jpg'
 import { categories } from './concerns'
+import { saveEnquiry } from './enquiries'
 import './styles.css'
 
 const phone = '919038725075'
-// const whatsappNumber = '918509406302'
-const whatsappNumber = '917478676777'
+const whatsappNumber = '918509406302'
 const whatsapp = `https://wa.me/${whatsappNumber}`
 const disclaimer = 'Pranic Healing is a complementary wellness practice and is not a substitute for professional medical treatment.'
 
@@ -129,12 +129,32 @@ function Booking() {
   const [service, setService] = useState(params.get('service') || '')
   const [concern, setConcern] = useState(params.get('concern') || '')
   const [notes, setNotes] = useState('')
-  function submit(event) {
+  const [privacyAgreed, setPrivacyAgreed] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  async function submit(event) {
     event.preventDefault()
+    if (saving) return
+    setSaving(true)
+    setError('')
     const message = [`Hello, my name is ${name.trim()}. I’d like to enquire about a healing session.`, `Phone: ${contactPhone.trim()}`, `Email: ${email.trim()}`, service && `Session: ${service}`, params.get('category') && `Category: ${params.get('category')}`, concern.trim() && `Area of interest: ${concern.trim()}`, date && `Preferred date: ${date}`, time && `Preferred time: ${time}`, notes.trim() && `Additional notes: ${notes.trim()}`].filter(Boolean).join('\n')
+    try {
+      await saveEnquiry({
+        name: name.trim(), phone: contactPhone.trim(), email: email.trim(),
+        service: service || null, category: params.get('category') || null,
+        concern: concern.trim() || null, preferred_date: date || null,
+        preferred_time: time || null, notes: notes.trim() || null,
+        privacy_agreed: privacyAgreed,
+      }, { url: import.meta.env.VITE_SUPABASE_URL, key: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY })
+    } catch (saveError) {
+      console.error('Unable to save booking enquiry:', saveError)
+      setError('We could not confirm that your enquiry was saved. Please try again or contact us on WhatsApp. Retrying may create a duplicate enquiry.')
+      setSaving(false)
+      return
+    }
     window.location.assign(`${whatsapp}?text=${encodeURIComponent(message)}`)
   }
-  return <><section className="page-intro"><div className="container"><Link className="back-link" to="/health-concerns"><ArrowLeft size={16} /> Back to Health Concerns</Link><span className="eyebrow">PERSONALISED HEALING</span><h1>Book a Healing Session</h1>{concern && <p>Booking for: <strong>{concern}</strong></p>}<p>Share your details below and continue to WhatsApp to send your enquiry.</p></div></section><section className="booking-section"><div className="booking-card">{concern && <div className="booking-summary"><strong>Booking for</strong><span>{concern}</span><small>{params.get('category')}</small></div>}<form onSubmit={submit}><label htmlFor="name">Your Name *</label><input id="name" value={name} onChange={event => setName(event.target.value)} placeholder="Enter your full name" required maxLength={100} /><label htmlFor="phone">Phone Number *</label><input id="phone" type="tel" value={contactPhone} onChange={event => setContactPhone(event.target.value)} placeholder="+91 99999 99999" required maxLength={30} /><label htmlFor="email">Email Address *</label><input id="email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required maxLength={254} /><label htmlFor="service">Session of interest</label><select id="service" value={service} onChange={event => setService(event.target.value)}><option value="">I'd like some guidance</option>{services.map(item => <option key={item.title}>{item.title}</option>)}</select><label htmlFor="concern">What would you like support with?</label><input id="concern" value={concern} onChange={event => setConcern(event.target.value)} maxLength={1000} /><div className="form-row"><div><label htmlFor="date">Preferred Date</label><input id="date" type="date" value={date} onChange={event => setDate(event.target.value)} /></div><div><label htmlFor="time">Preferred Time</label><select id="time" value={time} onChange={event => setTime(event.target.value)}><option value="">Select a time</option><option>Morning (9 AM – 12 PM)</option><option>Afternoon (12 PM – 4 PM)</option><option>Evening (4 PM – 7 PM)</option></select></div></div><label htmlFor="notes">Additional Notes (optional)</label><textarea id="notes" value={notes} onChange={event => setNotes(event.target.value)} placeholder="Share anything you would like us to know before your session..." rows="3" maxLength={1000} /><p className="form-note">{disclaimer}</p><button className="button booking-submit" type="submit">Continue to WhatsApp</button><p className="form-note">Please send your message on WhatsApp to complete your enquiry. Your appointment is not confirmed until we connect with you. Please avoid sharing sensitive medical information.</p></form></div></section></>
+  return <><section className="page-intro"><div className="container"><Link className="back-link" to="/health-concerns"><ArrowLeft size={16} /> Back to Health Concerns</Link><span className="eyebrow">PERSONALISED HEALING</span><h1>Book a Healing Session</h1>{concern && <p>Booking for: <strong>{concern}</strong></p>}<p>Share your details below and continue to WhatsApp to send your enquiry.</p></div></section><section className="booking-section"><div className="booking-card">{concern && <div className="booking-summary"><strong>Booking for</strong><span>{concern}</span><small>{params.get('category')}</small></div>}<form onSubmit={submit}><label htmlFor="name">Your Name *</label><input id="name" value={name} onChange={event => setName(event.target.value)} placeholder="Enter your full name" required maxLength={100} /><label htmlFor="phone">Phone Number *</label><input id="phone" type="tel" value={contactPhone} onChange={event => setContactPhone(event.target.value)} placeholder="+91 99999 99999" required maxLength={30} /><label htmlFor="email">Email Address *</label><input id="email" type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="you@example.com" required maxLength={254} /><label htmlFor="service">Session of interest</label><select id="service" value={service} onChange={event => setService(event.target.value)}><option value="">I'd like some guidance</option>{services.map(item => <option key={item.title}>{item.title}</option>)}</select><label htmlFor="concern">What would you like support with?</label><input id="concern" value={concern} onChange={event => setConcern(event.target.value)} maxLength={1000} /><div className="form-row"><div><label htmlFor="date">Preferred Date</label><input id="date" type="date" value={date} onChange={event => setDate(event.target.value)} /></div><div><label htmlFor="time">Preferred Time</label><select id="time" value={time} onChange={event => setTime(event.target.value)}><option value="">Select a time</option><option>Morning (9 AM – 12 PM)</option><option>Afternoon (12 PM – 4 PM)</option><option>Evening (4 PM – 7 PM)</option></select></div></div><label htmlFor="notes">Additional Notes (optional)</label><textarea id="notes" value={notes} onChange={event => setNotes(event.target.value)} placeholder="Share anything you would like us to know before your session..." rows="3" maxLength={1000} /><p className="form-note">{disclaimer}</p><p className="form-note">We save your contact and booking details, including any concerns and notes you provide, in Supabase to respond to your enquiry. These details may include health information. Enquiries are kept for approximately one year. To request deletion or ask about privacy, <a href={whatsapp} target="_blank" rel="noreferrer">contact us on WhatsApp</a>. When you continue, the details are also included in your WhatsApp message.</p><label className="privacy-consent"><input type="checkbox" checked={privacyAgreed} onChange={event => setPrivacyAgreed(event.target.checked)} required /> <span>I agree to the storage and use of my enquiry as described above. *</span></label>{error && <p className="form-error" role="alert">{error} <a href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp</a></p>}<button className="button booking-submit" type="submit" disabled={saving}>{saving ? 'Saving enquiry…' : 'Continue to WhatsApp'}</button><p className="form-note">Your enquiry is saved before WhatsApp opens. You must still send the message; your appointment is not confirmed until we connect with you. Please avoid sharing sensitive medical information.</p></form></div></section></>
 }
 
 function Footer() {
