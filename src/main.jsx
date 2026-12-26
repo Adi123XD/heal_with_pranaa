@@ -11,7 +11,9 @@ import { categories } from './concerns'
 import './styles.css'
 
 const phone = '919038725075'
-const whatsapp = `https://wa.me/${phone}`
+// const whatsappNumber = '918509406302'
+const whatsappNumber = '917478676777'
+const whatsapp = `https://wa.me/${whatsappNumber}`
 const disclaimer = 'Pranic Healing is a complementary wellness practice and is not a substitute for professional medical treatment.'
 
 const services = [
